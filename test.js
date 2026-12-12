@@ -307,7 +307,7 @@ test('works on Windows line endings', () => {
 
 test('`pathFilter` option is applied on Windows line endings', () => {
 	// eslint-disable-next-line unicorn/consistent-boolean-name -- `pathFilter` is the name of the public option, not a boolean name
-	const pathFilter = path => !/omitme/v.test(path);
+	const pathFilter = path => !/omitme/u.test(path);
 
 	const stack = 'Error: foo\r\n    at A (/base/omitme.js:1:1)\r\n    at B (/base/keep.js:3:3)\r\n';
 	assert.equal(cleanStack(stack, {pathFilter}), 'Error: foo\r\n    at B (/base/keep.js:3:3)\r');
@@ -990,7 +990,7 @@ test('keeps a project of its own under a top-level `internal/` when the name hol
 test('`pathFilter` option removes the lines its callback rejects', () => {
 	// `pathFilter` is the name of the public option, not a boolean name
 	// eslint-disable-next-line unicorn/consistent-boolean-name
-	const pathFilter = path => !/home-directory/v.test(path);
+	const pathFilter = path => !/home-directory/u.test(path);
 
 	const pre = `Error: foo
     at Test.fn (/Users/sindresorhus/dev/clean-stack/test.js:6:15)`;
@@ -1010,7 +1010,7 @@ test('`pathFilter` option is applied to simple relative paths', () => {
 	// A simple relative path like `omitme.js:2:2` is exempted from the internal
 	// Node.js path filter, but the user filter must still get to remove it.
 	// eslint-disable-next-line unicorn/consistent-boolean-name -- `pathFilter` is the name of the public option, not a boolean name
-	const pathFilter = path => !/omitme/v.test(path);
+	const pathFilter = path => !/omitme/u.test(path);
 
 	const stack = `Error: foo
     at A (/base/omitme.js:1:1)

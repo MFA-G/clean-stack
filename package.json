@@ -39,7 +39,13 @@
 	},
 	"xo": {
 		"rules": {
-			"n/prefer-global/process": "off"
+			"n/prefer-global/process": "off",
+			"require-unicode-regexp": [
+				"error",
+				{
+					"requireFlag": "u"
+				}
+			]
 		}
 	}
 }

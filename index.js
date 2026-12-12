@@ -2,20 +2,20 @@ import escapeStringRegexp from 'escape-string-regexp';
 import {fileURLToPath} from 'url-extras';
 
 // A frame is indented, so a line that starts with `at` in the first column is text.
-const frameStartRegex = /^\s+at\b/v;
+const frameStartRegex = /^\s+at\b/u;
 // A `node:` module name is not limited to word characters, as names such as
 // `node:internal/fs/cp/cp-sync` and `node:internal/tls/secure-context` contain a dash. A
 // bare `internal/` path keeps its old shape, so that a project of its own keeps at
 // least the frames whose name holds a dash.
-const pathRegex = /^(?:(?:node|node:[\w\-\/]+|internal\/[\w\/]+(?<!\/)|\w+)(?:\.js)?:\d+:\d+|native$)/v;
+const pathRegex = /^(?:(?:node|node:[\w\-/]+|internal\/[\w/]+(?<!\/)|\w+)(?:\.js)?:\d+:\d+|native$)/u;
 // The only prefixes V8 puts on a frame that has no function name.
-const asyncPrefixRegex = /^(?:async|new) /v;
+const asyncPrefixRegex = /^(?:async|new) /u;
 // A bare frame has no parentheses to end it, so it is recognised by the location it ends
 // in: `:line:column` for a file, as in `at /a/b.js:1:2`, or `:0x…` for the offset of a
 // WebAssembly function. The colon is part of that, so `/a/0xdeadbeef` is text, and it
 // keeps the scan to the colons of the line.
-const bareFrameEndRegex = /:(?:\d+:\d+|0x[\da-f]+)$/v;
-const simplePathRegex = /^\w+\.js:\d+:\d+$/v;
+const bareFrameEndRegex = /:(?:\d+:\d+|0x[\da-f]+)$/u;
+const simplePathRegex = /^\w+\.js:\d+:\d+$/u;
 
 // A stack frame is `at <function name> (<path>)`, or just `at <path>` when there is no
 // function name. A line has to start with `at` for either form, so an error message that
@@ -88,7 +88,7 @@ export default function cleanStack(stack, {pretty = false, basePath, pathFilter}
 	// a slash only ever matches an absolute path, as `dev/a.js` is not below `/dev`.
 	const slashedBasePath = basePath?.replaceAll('\\', '/');
 	const isAbsoluteBasePath = Boolean(slashedBasePath?.startsWith('/'));
-	const isWindowsDrivePath = /^[A-Za-z]:/v.test(slashedBasePath ?? '');
+	const isWindowsDrivePath = /^[A-Za-z]:/u.test(slashedBasePath ?? '');
 	const normalizedBasePath = slashedBasePath?.split('/').filter(segment => segment !== '').join('/');
 
 	// The base path must be the *whole* leading part of a path, otherwise
@@ -104,7 +104,7 @@ export default function cleanStack(stack, {pretty = false, basePath, pathFilter}
 	}
 
 	const basePathBoundary = normalizedBasePath === '' ? '' : '(?:/|$)';
-	const basePathRegex = basePath && new RegExp(`^${basePathPrefix}${escapeStringRegexp(normalizedBasePath)}${basePathBoundary}`, 'gv');
+	const basePathRegex = basePath && new RegExp(`^${basePathPrefix}${escapeStringRegexp(normalizedBasePath)}${basePathBoundary}`, 'gu');
 
 	let homeDirectory = '';
 	if (pretty) {
@@ -173,7 +173,7 @@ export default function cleanStack(stack, {pretty = false, basePath, pathFilter}
 				// so a URL we cannot convert is left as-is instead of throwing. `?` and
 				// `#` are left alone too, as they truncate the frame at that character,
 				// and so is `%0A`/`%0D`, as decoding it splits the frame into two lines.
-				if (newPath.startsWith('file://') && !/[#?]|%0[ad]/iv.test(newPath)) {
+				if (newPath.startsWith('file://') && !/[#?]|%0[ad]/iu.test(newPath)) {
 					try {
 						// The path a file URL stands for is native, and so uses `\` on
 						// Windows, while the rest of the stack has already become `/`.
